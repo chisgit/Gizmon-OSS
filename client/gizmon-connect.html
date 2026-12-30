@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connect Claude Code · Try Gizmo</title><link rel="stylesheet" href="/style.css">
+<script type="module" src="/hosted-claude.js"></script></head>
+<body><header class="shell"><a href="/" class="logo">Gizmo</a><a class="button" href="/">Back to Navigator</a></header>
+<main class="shell"><section class="card" aria-labelledby="connect-title">
+  <span class="overline">TRY GIZMO · LIVE CHAT</span>
+  <h1 id="connect-title">Connect Claude Code</h1>
+  <p>Pair this browser, then sign in through Claude Code. Never enter a Claude credential in Gizmon.</p>
+  <p id="hosted-state" role="status">Checking your workspace…</p>
+  <form id="hosted-signin" hidden><label for="hosted-pair-code">Gizmon token</label><input id="hosted-pair-code" type="password" autocomplete="off" spellcheck="false" minlength="48" maxlength="48" required><button class="button primary" type="submit">Pair this browser</button></form>
+  <p id="hosted-approval" hidden><a class="button primary" href="/api/gizmon-claude-approval" target="_blank" rel="noopener noreferrer">Sign in to Claude (opens in a new tab)</a></p>
+  <section id="hosted-enrollment" aria-label="Workspace setup" hidden>
+    <p id="hosted-enrollment-note"></p>
+    <button id="hosted-request" type="button" class="button primary" hidden>Request a workspace</button>
+    <a id="hosted-console" class="button primary" target="_blank" rel="noopener noreferrer" hidden>Open my workspace</a>
+  </section>
+  <form id="hosted-form" hidden>
+    <label for="hosted-prompt">Message Claude</label>
+    <textarea id="hosted-prompt" rows="4" maxlength="2000" required disabled></textarea>
+    <button type="submit" class="button primary" disabled>Send</button>
+  </form>
+  <p id="hosted-error" role="alert"></p>
+  <section id="hosted-history" hidden><h2>Recent messages</h2><ol id="hosted-runs"></ol></section>
+</section></main></body></html>

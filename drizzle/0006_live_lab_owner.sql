@@ -1,0 +1,1 @@
+ALTER TABLE live_lab ADD COLUMN owner TEXT;

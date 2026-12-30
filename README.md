@@ -1,2 +1,24 @@
-# Gizmon-OSS
-Gizmon public beta downloads for Windows and Linux. Clean source release in preparation.
+# Gizmon
+
+Gizmon is a local Claude Code workspace for connected thinking, with separate chat, question Stack, relationships, local dictation, and screenshot evidence.
+
+## Install and run
+
+Download the beta for Windows or Linux from https://github.com/chisgit/Gizmon-OSS/releases. For source use Node.js 24 (https://nodejs.org/en/download) and the official native Claude Code CLI (https://code.claude.com/docs/en/setup). Sign in with your own Claude account; check `claude --version` and `node --version`.
+
+For packaged installs, follow [the installation guide](packaging/README.md). For a source checkout run:
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm start
+```
+
+Use the loopback URL that opens in your browser; Quit closes Gizmon. New installs have an empty Stack. **Security: local Claude uses `bypassPermissions`, with no per-command approval prompt.** Claude can read/write files and execute commands with your account permissions. Use trusted prompts and an isolated, non-sensitive working folder. Do not share credentials, logs, or your Stack. Voice is dictation only; no speech playback. Local model downloads require consent. Mac support is experimental and not release-verified. See the [voice guide](docs/local-voice.md) for requirements and attribution.
+
+## Contribute
+
+Run `npm test` and `npm run lint` before submitting a pull request. Open an issue in this public repository with reproduction steps, OS, version, expected and actual behavior. Include screenshots/logs only after removing sensitive information. Owner reviews all merges.
+
+## License
+
+MIT for Gizmon-owned code. Preserve [Orca's license](host/ORCA-LICENSE.txt); optional speech dependencies retain their licenses; model attribution in the voice guide. Claude Code is installed separately.

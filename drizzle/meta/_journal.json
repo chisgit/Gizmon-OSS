@@ -1,0 +1,76 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1796454180000,
+      "tag": "0000_questions",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796511066278,
+      "tag": "0001_live_lab",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796512759950,
+      "tag": "0002_workspace",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797033045333,
+      "tag": "0003_hosted_claude",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797037197576,
+      "tag": "0004_hosted_worker_instances",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1797039739197,
+      "tag": "0005_hosted_claude_enrollment",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797040889632,
+      "tag": "0006_live_lab_owner",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797040889633,
+      "tag": "0007_live_lab_sessions",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1797115695218,
+      "tag": "0008_gizmon_pairing",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1797115695219,
+      "tag": "0009_gizmon_claude_approval",
+      "breakpoints": true
+    }
+  ]
+}
