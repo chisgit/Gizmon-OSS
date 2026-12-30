@@ -337,7 +337,7 @@ export async function connect(channel, invoke = cli, metrics) {
            ].join(" ")]
         : ["--tools","","--permission-mode","dontAsk","--setting-sources","",
            "--strict-mcp-config","--mcp-config",'{"mcpServers":{}}'];
-      const cwd = interactive ? fileURLToPath(new URL("../",import.meta.url)) : homedir();
+      const cwd = interactive ? process.env.GIZMON_WORK_DIR || fileURLToPath(new URL("../",import.meta.url)) : homedir();
       const timeout = interactive ? 30*60*1000 : 90000;
       // Pass current Stack data, but do not repeat the saved conversation on a warm turn.
       const warm = latest ? input.slice(0,-prompt.length) + latest : input;

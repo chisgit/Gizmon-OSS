@@ -178,6 +178,17 @@ test("only direct chat runs with default Claude tools and bypass in the worktree
   assert.equal(chat.timeout,1800000);
   assert.equal(chat.cwd, (await import("node:url")).fileURLToPath(new URL("../",import.meta.url)));
   assert.equal(chat.input,"inspect git status");
+  const previous=process.env.GIZMON_WORK_DIR;
+  try {
+    process.env.GIZMON_WORK_DIR=tmpdir();
+    const reply=once(bus,"response");
+    bus.emit("message",{token,id:"npm-job",prompt:"test npm work folder",chat:true});
+    await reply;
+    assert.equal(calls.at(-1).cwd,tmpdir());
+  }finally {
+    if(previous===undefined) delete process.env.GIZMON_WORK_DIR;
+    else process.env.GIZMON_WORK_DIR=previous;
+  }
   for (const {args,timeout} of background) {
     assert.equal(option(args,"--tools"),"");
     assert.equal(option(args,"--permission-mode"),"dontAsk");

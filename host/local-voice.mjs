@@ -2,7 +2,8 @@
 // Local-only audio; no network requests except explicit model setup.
 // Model attribution and upstream source: docs/local-voice.md.
 import { createHash, randomUUID } from "node:crypto";
-import { createReadStream, createWriteStream, existsSync } from "node:fs";
+import { createRequire } from "node:module";
+import { createReadStream, createWriteStream } from "node:fs";
 import { mkdir, stat, rename, rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -23,8 +24,15 @@ const shutdown=new AbortController(), operations=new Set(), ownedWorkers=new Map
 const nativePackages={"win32-x64":"win32-x64-cpu-vulkan","linux-x64":"linux-x64-cpu-vulkan","linux-arm64":"linux-arm64-cpu-vulkan","darwin-x64":"darwin-x64-cpu","darwin-arm64":"darwin-arm64-metal"};
 export function engineAvailable() {
   const platform=nativePackages[process.platform+"-"+process.arch];
-  return Boolean(platform && existsSync(new URL("../node_modules/transcribe-cpp/package.json",import.meta.url)) &&
-    existsSync(new URL("../node_modules/@transcribe-cpp/"+platform+"/package.json",import.meta.url)));
+  if (!platform) return false;
+  try {
+    // npm may hoist dependencies beside Gizmon; resolve them as the recognizer does.
+    const binding=import.meta.resolve("transcribe-cpp");
+    const require=createRequire(binding);
+    require.resolve("@transcribe-cpp/"+platform+"/package.json");
+    require.resolve("koffi");
+    return true;
+  } catch { return false; }
 }
 const json = (body, status=200) => Response.json(body,{status,headers:{"Cache-Control":"no-store"}});
 

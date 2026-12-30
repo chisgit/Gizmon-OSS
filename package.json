@@ -1,19 +1,77 @@
 {
-  "name": "gizmon-question-navigator",
-  "private": true,
+  "name": "gizmon",
   "type": "module",
   "scripts": {
     "start": "npm run build && node packaging/gizmon.mjs",
     "build": "node scripts/build.mjs --private-beta",
     "test": "npm run build && node --test scripts/*.test.mjs",
-    "lint": "npm run build && node scripts/lint-public.mjs"
+    "lint": "npm run build && node scripts/lint-public.mjs",
+    "prepack": "npm run build",
+    "test:npm-package": "node scripts/npm-package-smoke.mjs"
   },
   "devDependencies": {
     "eslint": "10.17.0",
     "globals": "16.5.0"
   },
-  "optionalDependencies": {
-    "transcribe-cpp": "0.6.0"
+  "license": "MIT",
+  "version": "0.92.0-beta.3",
+  "description": "Local Claude Code workspace for connected thinking",
+  "engines": {
+    "node": ">=24"
   },
-  "license": "MIT"
+  "bin": {
+    "gizmon": "packaging/npm-cli.mjs"
+  },
+  "repository": {
+    "url": "git+https://github.com/chisgit/Gizmon-OSS.git",
+    "type": "git"
+  },
+  "homepage": "https://github.com/chisgit/Gizmon-OSS",
+  "bugs": {
+    "url": "https://github.com/chisgit/Gizmon-OSS/issues"
+  },
+  "dependencies": {
+    "transcribe-cpp": "0.6.0",
+    "koffi": "3.5.1"
+  },
+  "files": [
+    "LICENSE",
+    "README.md",
+    "RELEASE_VERSION",
+    "dist/server/index.js",
+    "client/stack-order.js",
+    "scripts/preview.mjs",
+    "scripts/local-claude.mjs",
+    "scripts/reference-details.mjs",
+    "scripts/fleet.mjs",
+    "scripts/sqlite.mjs",
+    "host/local-claude.mjs",
+    "host/ORCA-LICENSE.txt",
+    "host/local-voice.mjs",
+    "host/voice-recognizer.mjs",
+    "host/chat-sessions.mjs",
+    "host/turn-activity.mjs",
+    "host/chat-images.mjs",
+    "host/screenshot-evidence.mjs",
+    "host/connectors/browser-evidence.mjs",
+    "docs/local-voice.md",
+    "packaging/npm-cli.mjs",
+    "packaging/setup.mjs",
+    "packaging/README.md",
+    "drizzle/0000_questions.sql",
+    "drizzle/0001_live_lab.sql",
+    "drizzle/0002_workspace.sql",
+    "drizzle/0003_hosted_claude.sql",
+    "drizzle/0004_hosted_worker_instances.sql",
+    "drizzle/0005_hosted_claude_enrollment.sql",
+    "drizzle/0006_live_lab_owner.sql",
+    "drizzle/0007_live_lab_sessions.sql",
+    "drizzle/0008_gizmon_pairing.sql",
+    "drizzle/0009_gizmon_claude_approval.sql",
+    "drizzle/meta/_journal.json"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "tag": "beta"
+  }
 }

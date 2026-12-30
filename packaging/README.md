@@ -1,4 +1,6 @@
-# Gizmon private beta
+# Gizmon beta
+
+The npm CLI requires Node.js 24 LTS. Open a terminal in your intended working folder and run `npx gizmon@beta` once the npm beta is published. It installs pinned voice dependencies and the prebuilt empty-Stack runtime; no Gizmon install lifecycle hook runs. Native Claude Code installation and sign-in are explicit interactive choices. Voice model setup is separate and asks for consent. Data is stored at `~/.gizmon-beta/stack.db`, not in npm cache or node_modules. Mac is experimental.
 
 Install Node.js 24 LTS and the official native Claude Code CLI. Sign into Claude with your own account. Verify `claude --version` and `node --version`. If Windows only finds an npm shim for Claude, set `GIZMON_CLAUDE_BIN` to the full path of the native `claude.exe`.
 
