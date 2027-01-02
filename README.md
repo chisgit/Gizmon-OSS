@@ -4,6 +4,8 @@ Gizmon is a local Claude Code workspace for connected thinking, with separate ch
 
 ## Install and run
 
+Open a terminal in your intended working folder. With Node.js 24 LTS already installed, run `npx gizmon@beta` (once the npm beta is published). Gizmon checks for native Claude Code and, if missing, offers the official installation and sign-in steps. The `gizmon --doctor` command checks the installed native voice engine without downloading a model or sending a Claude request. Windows x64 and Linux x64 are supported; native macOS remains experimental pending authenticated acceptance. If Node is not installed, use the guided full ZIP instead.
+
 Download the beta for Windows or Linux from https://github.com/chisgit/Gizmon-OSS/releases. For source use Node.js 24 (https://nodejs.org/en/download) and the official native Claude Code CLI (https://code.claude.com/docs/en/setup). Sign in with your own Claude account; check `claude --version` and `node --version`.
 
 For packaged installs, follow [the installation guide](packaging/README.md). For a source checkout run:
