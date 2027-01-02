@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {copyFile,mkdir,mkdtemp,readFile,rm,writeFile} from "node:fs/promises";
+import {copyFile,mkdir,mkdtemp,readFile,realpath,rm,writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {pathToFileURL} from "node:url";
@@ -28,7 +28,7 @@ test("detached preview preserves working folder, args and distinct log paths",as
         await delay(50);
       }
       const result=JSON.parse(content);
-      assert.equal(result.cwd,root);
+      assert.equal(await realpath(result.cwd),await realpath(root));
       assert.deepEqual(result.args,args);
       if(process.platform==="win32"){
         assert.equal(result.marker,false);
