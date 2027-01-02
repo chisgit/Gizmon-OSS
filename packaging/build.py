@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import posixpath
 import re
 import subprocess
 import tempfile
@@ -29,7 +30,7 @@ scripts/preview.mjs scripts/local-claude.mjs
 scripts/sqlite.mjs host/local-claude.mjs host/local-voice.mjs host/voice-recognizer.mjs
 host/chat-sessions.mjs host/turn-activity.mjs host/chat-images.mjs host/screenshot-evidence.mjs
 host/connectors/browser-evidence.mjs host/ORCA-LICENSE.txt docs/local-voice.md
-drizzle/meta/_journal.json packaging/gizmon.mjs packaging/README.md""".split()
+drizzle/meta/_journal.json packaging/gizmon.mjs packaging/windows-background.mjs packaging/README.md""".split()
 for entry in json.loads(blob("drizzle/meta/_journal.json"))["entries"]:
     tag = entry["tag"]
     if not re.fullmatch(r"[0-9]{4}_[a-z0-9_]+", tag):
@@ -57,6 +58,12 @@ with tempfile.TemporaryDirectory() as folder:
     for platform, launcher in [("windows", "gizmon.cmd"), ("linux", "gizmon")]:
         archive = args.output / f"gizmon-{args.commit[:12]}-{platform}.zip"
         files = {name: (stage/name).read_bytes() for name in runtime}
+        # Fail the archive build if its launcher has a missing local import.
+        for module in ("packaging/gizmon.mjs", "packaging/windows-background.mjs"):
+            for imported in re.findall(rb"\b(?:from\s+|import\s*\(\s*)['\"]([.][^'\"]+)['\"]", files[module]):
+                target = posixpath.normpath(posixpath.join(posixpath.dirname(module), imported.decode()))
+                if target not in files:
+                    raise ValueError(f"Missing launcher import {target} in {platform} archive")
         manifest = json.loads(files["package.json"])
         manifest.update(license="MIT", scripts={"start": "node packaging/gizmon.mjs"})
         files["package.json"] = (json.dumps(manifest, indent=2) + "\n").encode()
@@ -66,7 +73,7 @@ with tempfile.TemporaryDirectory() as folder:
             indent=2).encode()
         for name, data in files.items():
             normalized = data.lower().replace(b"\\", b"")
-            if any(marker in normalized for marker in (b"example-owner")):
+            if any(marker in normalized for marker in (b"example-owner",)):
                 raise ValueError(f"Internal repository or Fleet identity in {name}")
         with zipfile.ZipFile(archive, "w") as zip_file:
             for name, data in sorted(files.items()):

@@ -145,6 +145,19 @@ test("Orca profile reset preserves user overrides and leaves parent untouched", 
   assert.equal(oneShot.gizmon_thread_id,undefined);
 });
 
+test("Claude workers disable automatic account connectors without changing parent config", () => {
+  const source = Object.freeze({CLAUDE_CONFIG_DIR:"existing", ENABLE_CLAUDEAI_MCP_SERVERS:"true",
+    enable_claudeai_mcp_servers:"true", PATH:"local-tools"});
+  const env = claudeEnvironment(source);
+  assert.equal(env.ENABLE_CLAUDEAI_MCP_SERVERS,"false");
+  assert.equal(claudeEnvironment({}).ENABLE_CLAUDEAI_MCP_SERVERS,"false");
+  assert.equal(env.enable_claudeai_mcp_servers,undefined);
+  assert.equal(env.CLAUDE_CONFIG_DIR,"existing");
+  assert.equal(env.PATH,"local-tools");
+  assert.equal(source.ENABLE_CLAUDEAI_MCP_SERVERS,"true");
+  assert.equal(source.enable_claudeai_mcp_servers,"true");
+});
+
 test("cancelled browser sign-in never falls back to a cached session", async () => {
   const bus = channel();
   const task = connect(bus,async args => {
@@ -173,12 +186,14 @@ test("only direct chat runs with default Claude tools and bypass in the worktree
   }
   const [chat,...background] = calls;
   const option = (args,key) => args[args.indexOf(key)+1];
+  assert.equal(option(chat.args,"--settings"),'{"disableClaudeAiConnectors":true}');
   assert.equal(option(chat.args,"--permission-mode"),"bypassPermissions");
   assert.equal(option(chat.args,"--tools"),"default");
   assert.equal(chat.timeout,1800000);
   assert.equal(chat.cwd, (await import("node:url")).fileURLToPath(new URL("../",import.meta.url)));
   assert.equal(chat.input,"inspect git status");
   for (const {args,timeout} of background) {
+    assert.equal(option(args,"--settings"),'{"disableClaudeAiConnectors":true}');
     assert.equal(option(args,"--tools"),"");
     assert.equal(option(args,"--permission-mode"),"dontAsk");
     assert.ok(args.includes("--strict-mcp-config"));

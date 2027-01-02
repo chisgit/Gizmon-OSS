@@ -72,7 +72,10 @@ export function start(origin, launch = fork, probe = executionState, platform = 
       const [bin,...args] = process.platform === "win32" ? ["rundll32.exe","url.dll,FileProtocolHandler"]
         : [process.platform === "darwin" ? "open" : "xdg-open"];
       execFile(bin,[...args,origin],error => {
-        if (error) console.warn("Open " + origin + " in your browser.");
+        if (error) {
+          console.warn("Open " + origin + " in your browser.");
+          process.emit("gizmon-browser-open-error");
+        }
       });
   };
   // The launcher owns the process. Browser requests only observe this session.

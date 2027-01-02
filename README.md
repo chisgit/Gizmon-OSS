@@ -15,6 +15,8 @@ npm start
 
 Use the loopback URL that opens in your browser; Quit closes Gizmon. New installs have an empty Stack. **Security: local Claude uses `bypassPermissions`, with no per-command approval prompt.** Claude can read/write files and execute commands with your account permissions. Use trusted prompts and an isolated, non-sensitive working folder. Do not share credentials, logs, or your Stack. Voice is dictation only; no speech playback. Local model downloads require consent. Mac support is experimental and not release-verified. See the [voice guide](docs/local-voice.md) for requirements and attribution.
 
+On Windows, Gizmon opens in your browser and its Node process runs without an additional console. Use Quit in Gizmon to stop; launch errors are recorded under `.gizmon-beta/launch-*`.
+
 ## Contribute
 
 Run `npm test` and `npm run lint` before submitting a pull request. Open an issue in this public repository with reproduction steps, OS, version, expected and actual behavior. Include screenshots/logs only after removing sensitive information. Owner reviews all merges.

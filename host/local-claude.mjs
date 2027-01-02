@@ -20,8 +20,10 @@ export function claudeEnvironment(source) {
     else delete env.CLAUDE_CONFIG_DIR;
   }
   for (const key of Object.keys(env)) {
-    if (/^(ORCA_CLAUDE_|ANTHROPIC_|CLAUDE_CODE_(OAUTH|USE_)|GIZMON_|NODE_CHANNEL_|CLAUDECODE$)/i.test(key)) delete env[key];
+    if (/^(ORCA_CLAUDE_|ANTHROPIC_|CLAUDE_CODE_(OAUTH|USE_)|GIZMON_|NODE_CHANNEL_|CLAUDECODE$|ENABLE_CLAUDEAI_MCP_SERVERS$)/i.test(key)) delete env[key];
   }
+  // Account connectors are not part of Gizmon.
+  env.ENABLE_CLAUDEAI_MCP_SERVERS = "false";
   return env;
 }
 const env = claudeEnvironment(process.env);
@@ -337,6 +339,7 @@ export async function connect(channel, invoke = cli, metrics) {
            ].join(" ")]
         : ["--tools","","--permission-mode","dontAsk","--setting-sources","",
            "--strict-mcp-config","--mcp-config",'{"mcpServers":{}}'];
+      const sessionArgs = ["--settings",JSON.stringify({disableClaudeAiConnectors:true}),...format,...permissions];
       const cwd = interactive ? fileURLToPath(new URL("../",import.meta.url)) : homedir();
       const timeout = interactive ? 30*60*1000 : 90000;
       // Pass current Stack data, but do not repeat the saved conversation on a warm turn.
@@ -345,11 +348,11 @@ export async function connect(channel, invoke = cli, metrics) {
       const cliStarted = metrics && performance.now();
       const {stdout} = await (async () => {
         try {
-          if (persistent) return await pool.ask(threadId,[...format,...permissions],cwd,input,warm,timeout,images,activity=>send({id,activity}));
+          if (persistent) return await pool.ask(threadId,sessionArgs,cwd,input,warm,timeout,images,activity=>send({id,activity}));
           const io = images.length
             ? ["--input-format","stream-json","--output-format","stream-json","--verbose"]
             : ["--output-format","json"];
-          return await invoke(["-p",...io,...format,...permissions,
+          return await invoke(["-p",...io,...sessionArgs,
             "--no-session-persistence"],timeout,
             images.length ? nativeImageInput(input,images) : input,
             cwd);
