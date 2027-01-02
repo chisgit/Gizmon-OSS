@@ -57,6 +57,7 @@
     "docs/local-voice.md",
     "packaging/npm-cli.mjs",
     "packaging/setup.mjs",
+    "packaging/windows-background.mjs",
     "packaging/README.md",
     "drizzle/0000_questions.sql",
     "drizzle/0001_live_lab.sql",

@@ -28,7 +28,7 @@ if (local && !process.env.GIZMON_DB_FILE) {
   const sources = [dbFile];
   try {
     const common = execFileSync("git",["rev-parse","--path-format=absolute","--git-common-dir"],
-      {cwd:new URL("../",import.meta.url),encoding:"utf8",stdio:["ignore","pipe","ignore"]}).trim();
+      {cwd:new URL("../",import.meta.url),encoding:"utf8",windowsHide:true,stdio:["ignore","pipe","ignore"]}).trim();
     if (basename(common) === ".git") sources.push(join(dirname(common),"data","gizmon.db"));
   } catch { /* A standalone download has no main Git checkout. */ }
   const file = join(folder,"stack.db");

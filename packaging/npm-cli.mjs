@@ -4,6 +4,7 @@ import {homedir} from "node:os";
 import {delimiter,dirname,join,resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 import {prepareClaude} from "./setup.mjs";
+import {launchWindowsPreview} from "./windows-background.mjs";
 import {engineAvailable} from "../host/local-voice.mjs";
 
 const root=fileURLToPath(new URL("../",import.meta.url));
@@ -43,5 +44,10 @@ process.env.GIZMON_WORK_DIR=process.cwd();
 console.log("Claude working folder: "+process.env.GIZMON_WORK_DIR);
 process.chdir(root);
 process.argv.splice(2,0,"--local-claude");
-console.log("Gizmon "+version+". Keep this terminal open; use Quit in Gizmon to stop.");
-await import("../scripts/preview.mjs");
+if (process.platform==="win32") {
+  const log=await launchWindowsPreview(root,folder,process.argv.slice(2));
+  console.log("Gizmon "+version+" is starting in the background. Use Quit in Gizmon to stop. Startup log: "+log);
+} else {
+  console.log("Gizmon "+version+". Keep this terminal open; use Quit in Gizmon to stop.");
+  await import("../scripts/preview.mjs");
+}
