@@ -1,0 +1,15 @@
+# Local dictation (MVP)
+
+Gizmon uses the same speech recognizer and pinned GGUF Parakeet model as Orca v1.4.320, not an external speech service or a separate installed application. The microphone only opens after clicking Dictate in the standalone local browser. Stop dictation or the 60-second bound sends PCM16 mono to the same machine, where an isolated, lazily started native worker transcribes the clip. The text is appended to the existing draft; review and click Send separately. The audio is neither persisted nor sent to Claude. Switching the draft or leaving its chat before the result prevents insertion.
+
+Optional package: transcribe-cpp 0.6.0 (MIT), including its matching platform-native package. No cloud API key. Windows x64 requires Microsoft Visual C++ Redistributable 14.40+. Explicit model setup downloads approximately 740 MB from the public Hugging Face repository, verifies SHA-256 and expected length, and places it under the user's Gizmon data directory. If the exact existing Orca model is available on Windows, Gizmon validates and reuses it read-only instead. Neither a running Orca app nor an Orca installation is required. This MVP transcribes after Stop, not incremental partials, and does not implement VAD segmentation, native phone engines, remote relay, or TTS.
+
+Upstream references and attribution:
+
+- Orca v1.4.320, copyright 2026 Lovecast Inc., MIT; license retained in host/ORCA-LICENSE.txt. [Pinned model selection](https://github.com/stablyai/orca/blob/c8fecc7869c364120d9b0c0b45bdf128e4a5a538/src/main/speech/model-catalog.ts#L17-L32), [model downloads](https://github.com/stablyai/orca/blob/5db3145066c71996e15364e886c941e8c066e8f0/src/main/speech/speech-model-gguf-downloads.ts#L11-L19). Adapted model pin, validated download and local recognizer pattern.
+- [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp), MIT; npm distribution contains its license.
+- NVIDIA Parakeet TDT 0.6B v3, [model and CC-BY-4.0 license](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3), quantized GGUF conversion by [Handy](https://huggingface.co/handy-computer/parakeet-tdt-0.6b-v3-gguf), pinned revision 85ac09ea12fc4b1112fa76810059364bc6adc9de, Q8_0; [CC-BY-4.0 legal terms](https://creativecommons.org/licenses/by/4.0/).
+
+## Windows acceptance evidence
+
+On Windows, isolated loopback preview, fresh SQLite database, Chromium 390 × 844: browser microphone used a controlled 16kHz mono Windows SAPI WAV fixture speaking `Purple garden seven` (no physical microphone or real person). The actual local native Parakeet model produced `7. Purple Garden 7`; Gizmon preserved the existing `Existing draft:` prefix. Wire capture showed one transcription POST, draft saves only, and no `/api/live-lab` dispatch. A second recording was cancelled; the draft stayed unchanged and no second transcription POST occurred. Actual cached model SHA-256 matched the pinned hash. Setup download on a clean machine and physical mobile/desktop microphones remain unverified. The roughly 72-second whole QA run included preview startup, test browser startup, two recordings and first model load; it is not an inference latency benchmark.

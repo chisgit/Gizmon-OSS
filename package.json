@@ -1,0 +1,19 @@
+{
+  "name": "gizmon-question-navigator",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "npm run build && node packaging/gizmon.mjs",
+    "build": "node scripts/build.mjs --private-beta",
+    "test": "npm run build && node --test scripts/*.test.mjs",
+    "lint": "npm run build && node scripts/lint-public.mjs"
+  },
+  "devDependencies": {
+    "eslint": "10.17.0",
+    "globals": "16.5.0"
+  },
+  "optionalDependencies": {
+    "transcribe-cpp": "0.6.0"
+  },
+  "license": "MIT"
+}

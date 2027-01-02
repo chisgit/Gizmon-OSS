@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11111b">
+  <title>Gizmon Question Navigator</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" id="skip-link" href="#chat-input">Skip to Gizmon chat</a>
+  <header class="top">
+    <div class="shell top-inner">
+      <a class="brand" id="home-link" href="/" aria-label="Gizmon home"><span class="mark" aria-hidden="true"><span></span></span>Gizmon</a>
+      <div class="header-actions">
+        <button class="button quiet" id="quit-local" type="button" hidden>Quit Gizmon</button>
+        <a class="button subtle" id="stack-nav" href="#stack-disclosure">Stack</a>
+        <button class="button primary" id="add-followup" type="button" disabled><span aria-hidden="true">+</span> Add follow-up</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro" id="page-intro" aria-labelledby="page-title">
+      <div class="intro-heading">
+        <h1 id="page-title">Gizmon</h1>
+      </div>
+    </section>
+    <section id="live-lab" class="question lab-card" aria-labelledby="live-lab-title" hidden>
+      <div class="lab-title"><div><h2 id="live-lab-title">Live Claude lab</h2>
+      <p>Gizmon sends a fixed test to Claude. No chat or project files are sent.</p></div>
+      <button class="button primary" id="lab-run" type="button" disabled>Run Claude check</button></div>
+      <p class="lab-status" id="lab-status" role="status">Checking connection…</p>
+      <pre class="lab-result" id="lab-result" hidden></pre>
+    </section>
+    <p id="announcement" class="sr-only" role="status"></p>
+    <section id="chat-home" class="chat-home" aria-labelledby="chat-title" hidden>
+      <div class="chat-intro">
+        <p class="eyebrow">Your thinking, connected</p>
+        <h2 id="chat-title">What’s on your mind?</h2>
+        <p>Start with a thought. Gizmon keeps it as a thread you can return to and connect.</p>
+      </div>
+      <form id="capture-form" class="capture-form">
+        <label class="sr-only" for="chat-input">Message Gizmon</label>
+        <textarea id="chat-input" rows="3" maxlength="4000" placeholder="Ask, explore, or drop in a thought…" required></textarea>
+        <div id="chat-image-controls" hidden>
+          <div class="chat-image-tools">
+            <button class="button subtle" id="chat-image-picker" type="button" aria-label="Add photos or screenshots">+ Photo</button>
+            <input id="chat-image-input" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+            <span id="chat-image-status" role="status">Paste or choose photos. Images go to Claude, not the Stack.</span>
+          </div>
+          <ul id="chat-image-list" aria-label="Attached images" hidden></ul>
+        </div>
+        <div class="capture-controls">
+          <span id="capture-status" role="status">Save a thought or send a message to Claude.</span>
+          <button class="button subtle" id="capture-submit" type="submit"><span aria-hidden="true">+</span> Start a thread</button>
+          <button class="button subtle" id="local-voice-button" type="button" hidden>Dictate</button><button class="button quiet" id="local-voice-cancel" type="button" hidden>Cancel dictation</button><span id="local-voice-status" role="status"></span>
+          <button class="button quiet" id="chat-new" type="button" hidden>New chat</button>
+          <button class="button subtle" id="stack-question" type="button" hidden>Add question to Stack</button>
+          <button class="button primary" id="ask-claude" type="button" disabled>Send</button>
+        </div>
+      </form>
+      <small class="config-note" id="idea-note" hidden>
+        <span>Local chat can edit files and run commands without approval.</span>
+        <span>Claude compares your request with Stack titles and short excerpts.</span>
+      </small>
+      <p id="claude-connect" class="config-note" role="status">Checking Claude connection…</p>
+      <form id="claude-code-form" class="capture-controls" hidden>
+        <a id="claude-login-link" hidden target="_blank" rel="noopener noreferrer">Open Claude sign-in</a>
+        <label for="claude-login-code">Code from Claude</label>
+        <input id="claude-login-code" type="password" required maxlength="512" autocomplete="off" spellcheck="false" autocapitalize="off">
+        <button type="submit" class="button primary">Finish sign-in</button>
+        <span id="claude-code-status" role="status"></span>
+      </form>
+      <section id="claude-output" class="question chat-transcript" aria-label="Conversation" hidden>
+        <p id="claude-status" role="status"></p>
+        <ol id="claude-messages" aria-live="polite"></ol>
+      </section>
+      <section id="unsaved-local-reply" class="question" hidden aria-labelledby="unsaved-local-title">
+        <h3 id="unsaved-local-title">Unsaved earlier reply</h3>
+        <p id="unsaved-local-note" role="status"></p>
+        <textarea id="unsaved-local-copy" aria-label="Copy-only unsaved reply" rows="5" readonly></textarea>
+        <a id="unsaved-local-screenshot" target="_blank" rel="noopener" hidden>Open retained screenshot</a>
+      </section>
+      <section id="turn-simulation" class="question turn-review" hidden aria-labelledby="simulation-title">
+        <h3 id="simulation-title">Conversation simulation</h3>
+        <p>Try two example turns. No message goes to Claude.</p>
+        <p id="simulation-prompt" hidden></p>
+        <p id="simulation-reply" hidden></p>
+        <button id="simulate-turn" class="button subtle" type="button" disabled>Run example turn</button>
+      </section>
+      <section id="turn-review" class="question turn-review" aria-labelledby="turn-review-title" hidden>
+        <h3 id="turn-review-title">Suggested relationships</h3>
+        <p id="turn-review-note" role="status"></p>
+        <ul id="turn-review-links"></ul>
+      </section>
+      <a class="chat-stack-link" href="#stack-disclosure" data-open-stack>Browse your stack <span aria-hidden="true">→</span></a>
+    </section>
+    <article id="question-view" class="question" tabindex="-1" aria-labelledby="question-title">
+      <p class="load-note" role="status">Loading your question stack…</p>
+    </article>
+    <details class="stack-disclosure" id="stack-disclosure">
+      <summary><span>Stack</span><span class="stack-summary-note">Search and revisit your threads, questions, and relationships</span></summary>
+    <section id="stack" class="stack" aria-labelledby="stack-title" tabindex="-1">
+      <div class="stack-heading">
+        <div><h2 id="stack-title">Your stack</h2><p id="stack-count"></p></div>
+        <button class="button quiet stack-close" id="stack-close" type="button" aria-label="Close stack panel">✕</button>
+        <div class="search-wrap stack-search" id="search-wrap">
+          <form class="search" id="search-form" role="search" autocomplete="off">
+            <span class="search-icon" aria-hidden="true"></span>
+            <label class="sr-only" for="search-input">Find a thread, question, or idea</label>
+            <input id="search-input" type="search" placeholder="Find a thread, question, or idea" aria-controls="search-results" disabled>
+            <kbd aria-hidden="true">/</kbd>
+          </form>
+          <div class="search-results" id="search-results" aria-label="Matching questions" hidden></div>
+        </div>
+      </div>
+      <p class="stack-hint">Pick an entry to make it the focus of your chat.</p>
+      <div class="filters" id="status-filters" aria-label="Filter by status"></div>
+      <ul id="stack-list" class="stack-list"></ul>
+      <button class="button subtle load-more" id="load-more" type="button" hidden>Show more</button>
+    </section>
+    <details class="question config-card" id="workspace">
+      <summary id="workspace-title">Workspace settings and feedback</summary>
+      <div class="config-body">
+      <div class="stack-arrange">
+        <label for="stack-order">Stack view</label>
+        <select id="stack-order">
+          <option value="priority">Priority</option>
+          <option value="groups">By topic</option>
+          <option value="original">Original order</option>
+          <option value="hidden">Tests and duplicates</option>
+        </select>
+      </div>
+      <details class="stack-hint"><summary>How the Stack is ordered</summary>
+        <p>Open decisions come first, followed by other active work, deferred items and answered questions. Within each section the suggested score uses 50% priority, 30% impact and 20% importance. Missing ratings are estimates based on the topic, task and links. Original order keeps the source sequence.</p>
+      </details>
+        <label><input type="checkbox" id="stack-scores"> Show priority, impact and importance on each entry</label>
+        <form id="workspace-form">
+          <h2>Settings</h2>
+          <div class="config-grid" id="workspace-settings"></div>
+          <div class="config-title"><h2>Compaction draft</h2><button class="button subtle" type="button" id="workspace-sample" disabled>Try sample</button></div>
+          <p>Paste snippets and tag what matters. When Gizmon runs on your computer, saved tagged blocks go to Claude once, at the start of each new chat. Blocks set to “Leave out” and unsaved changes are not sent. Changes apply to new chats. If Gizmon has to start a chat over with Claude, your latest saved notes go again.</p>
+          <label for="workspace-snippets">Snippets (blank line between blocks)</label>
+          <textarea id="workspace-snippets" rows="3" maxlength="28000"></textarea>
+          <button class="button subtle" type="button" id="workspace-add" disabled>Add blocks</button>
+          <p class="config-note" id="workspace-reminder" role="status" hidden></p>
+          <ul class="config-items" id="workspace-items"></ul>
+          <details id="workspace-preview"><summary>Preview kept context</summary><pre id="workspace-kept"></pre></details>
+          <div class="config-actions">
+            <button class="button primary" type="submit" id="workspace-save" disabled>Save settings &amp; draft</button>
+            <button class="button quiet" type="button" id="workspace-reset" disabled>Reset settings</button>
+            <span id="workspace-status" role="status"></span>
+          </div>
+        </form>
+        <form id="gizmo-feedback">
+          <h2>Feedback for Gizmon</h2>
+          <label for="gizmo-feedback-text">What should change?</label>
+          <textarea id="gizmo-feedback-text" rows="3" maxlength="3000" required></textarea>
+          <button class="button primary" type="submit" id="gizmo-feedback-send" disabled>Save feedback</button>
+          <span id="gizmo-feedback-status" role="status"></span>
+          <details id="gizmo-feedback-history"><summary>Saved feedback</summary><ul id="gizmo-feedback-items"></ul></details>
+        </form>
+      </div>
+    </details>
+    </details>
+  </main>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="editor-form">
+      <div class="dialog-title"><h2 id="editor-title"></h2><button class="button quiet" type="button" id="close-editor">Cancel</button></div>
+      <div id="new-fields">
+        <label for="prompt">Question</label>
+        <textarea id="prompt" name="prompt" rows="2" maxlength="360"></textarea>
+        <div class="question-actions" id="prompt-matches"></div>
+        <label for="recipient">Who should answer?</label>
+        <select id="recipient"><option value="user">Me, with a recommendation</option><option value="claude">Claude</option></select>
+        <label for="parent">Follow-up to <span class="optional">(optional)</span></label>
+        <select id="parent" name="parent"></select>
+      </div>
+      <label for="editor-status">Status</label>
+      <select id="editor-status" name="status">
+        <option value="open">Open</option><option value="deferred">Deferred</option><option value="answered">Answered</option><option value="indexed">Indexed</option>
+      </select>
+      <label for="answer">Answer</label>
+      <textarea id="answer" name="answer" rows="3" maxlength="6000"></textarea>
+      <label for="context">Context <span class="optional">(optional)</span></label>
+      <textarea id="context" name="context" rows="2" maxlength="4000"></textarea>
+      <label for="deep">Deeper notes <span class="optional">(optional)</span></label>
+      <textarea id="deep" name="deep" rows="2" maxlength="4000"></textarea>
+      <p class="form-feedback" id="form-feedback" role="status" hidden></p>
+      <div class="dialog-actions">
+        <button class="button subtle" id="reload-record" type="button" hidden>Reload latest</button>
+        <button class="button primary" type="submit" id="save-button">Save question</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
